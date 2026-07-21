@@ -228,15 +228,11 @@ tr:hover {
 <div class="header">
 
     <div class="logo-yazi">
-
         ⛰ ERSOY MERMER
-
     </div>
 
     <div class="baslik">
-
         BAZALT STOK TAKİP
-
     </div>
 
 </div>
@@ -245,162 +241,149 @@ tr:hover {
 <div class="container">
 
 
-<div class="cards">
+    <div class="cards">
 
 
-<div class="card">
+        <div class="card">
 
-    <div class="icon">◈</div>
+            <div class="icon">◈</div>
 
-    <div>
+            <div>
 
-        <h3>Toplam Bazalt Stok</h3>
+                <h3>Toplam Bazalt Stok</h3>
 
-        <div class="value" id="toplamStok">
+                <div class="value" id="toplamStok">
+                    0.00 m²
+                </div>
 
-            0.00 m²
-
-        </div>
-
-    </div>
-
-</div>
-
-
-<div class="card">
-
-    <div class="icon">▱</div>
-
-    <div>
-
-        <h3>Plaka Stok</h3>
-
-        <div class="value" id="plakaStok">
-
-            0.00 m²
+            </div>
 
         </div>
 
-    </div>
 
-</div>
+        <div class="card">
 
+            <div class="icon">▱</div>
 
-<div class="card">
+            <div>
 
-    <div class="icon">▦</div>
+                <h3>Plaka Stok</h3>
 
-    <div>
+                <div class="value" id="plakaStok">
+                    0.00 m²
+                </div>
 
-        <h3>Ebatlı Stok</h3>
-
-        <div class="value" id="ebatliStok">
-
-            0.00 m²
+            </div>
 
         </div>
 
-    </div>
 
-</div>
+        <div class="card">
 
+            <div class="icon">▦</div>
 
-<div class="card">
+            <div>
 
-    <div class="icon">↗</div>
+                <h3>Ebatlı Stok</h3>
 
-    <div>
+                <div class="value" id="ebatliStok">
+                    0.00 m²
+                </div>
 
-        <h3>Bugünkü Çıkış</h3>
-
-        <div class="value" id="bugunkuCikis">
-
-            0.00 m²
+            </div>
 
         </div>
 
+
+        <div class="card">
+
+            <div class="icon">↗</div>
+
+            <div>
+
+                <h3>Bugünkü Çıkış</h3>
+
+                <div class="value" id="bugunkuCikis">
+                    0.00 m²
+                </div>
+
+            </div>
+
+        </div>
+
+
     </div>
 
-</div>
+
+    <div class="menu">
 
 
-</div>
+        <a href="stok-giris.html">
+
+            <button class="giris">
+                ＋ &nbsp; STOK GİRİŞİ
+            </button>
+
+        </a>
 
 
-<div class="menu">
+        <a href="stok-cikis.html">
 
-<a href="stok-giris.html">
+            <button class="cikis">
+                − &nbsp; STOK ÇIKIŞI
+            </button>
 
-<button class="giris">
-
-＋ &nbsp; STOK GİRİŞİ
-
-</button>
-
-</a>
+        </a>
 
 
-<a href="stok-cikis.html">
-
-<button class="cikis">
-
-− &nbsp; STOK ÇIKIŞI
-
-</button>
-
-</a>
+        <button class="rapor">
+            ▣ &nbsp; RAPORLAR
+        </button>
 
 
-<button class="rapor">
-
-▣ &nbsp; RAPORLAR
-
-</button>
+        <button class="urun">
+            ▧ &nbsp; ÜRÜNLER
+        </button>
 
 
-<button class="urun">
-
-▧ &nbsp; ÜRÜNLER
-
-</button>
-
-</div>
+    </div>
 
 
-<h2>GÜNCEL STOKLAR</h2>
+    <h2>GÜNCEL STOKLAR</h2>
 
 
-<div class="table-box">
+    <div class="table-box">
 
-<table>
+        <table>
 
-<thead>
+            <thead>
 
-<tr>
+                <tr>
 
-<th>Tür</th>
+                    <th>Tür</th>
 
-<th>İşlem</th>
+                    <th>İşlem</th>
 
-<th>Kalınlık</th>
+                    <th>Kalınlık</th>
 
-<th>Ölçü (cm)</th>
+                    <th>Ölçü (cm)</th>
 
-<th>Adet</th>
+                    <th>Adet</th>
 
-<th>m²</th>
+                    <th>m²</th>
 
-</tr>
+                </tr>
 
-</thead>
+            </thead>
 
-<tbody id="stokListe">
 
-</tbody>
+            <tbody id="stokListe">
 
-</table>
+            </tbody>
 
-</div>
+        </table>
+
+    </div>
 
 
 </div>
@@ -416,11 +399,12 @@ async function stoklariGetir() {
 
         if (!cevap.ok) {
 
-            throw new Error("Stoklar alınamadı.");
+            throw new Error("Stok API çalışmadı.");
 
         }
 
         const stoklar = await cevap.json();
+
 
         let toplam = 0;
 
@@ -428,15 +412,23 @@ async function stoklariGetir() {
 
         let ebatli = 0;
 
-        const liste = document.getElementById("stokListe");
+
+        const liste =
+            document.getElementById("stokListe");
+
 
         liste.innerHTML = "";
 
+
         stoklar.forEach(stok => {
 
-            const m2 = Number(stok.m2) || 0;
+
+            const m2 =
+                Number(stok.m2) || 0;
+
 
             toplam += m2;
+
 
             if (stok.tur === "Plaka") {
 
@@ -444,59 +436,92 @@ async function stoklariGetir() {
 
             }
 
+
             if (stok.tur === "Ebatlı") {
 
                 ebatli += m2;
 
             }
 
+
             liste.innerHTML += `
 
                 <tr>
 
-                    <td>${stok.tur || ""}</td>
+                    <td>
+                        ${stok.tur || ""}
+                    </td>
 
-                    <td>${stok.islem || ""}</td>
+                    <td>
+                        ${stok.islem || ""}
+                    </td>
 
-                    <td>${stok.kalinlik || ""}</td>
+                    <td>
+                        ${stok.kalinlik || ""}
+                    </td>
 
-                    <td>${stok.en || 0} x ${stok.boy || 0}</td>
+                    <td>
+                        ${stok.en || 0} x ${stok.boy || 0}
+                    </td>
 
-                    <td>${stok.adet || 0}</td>
+                    <td>
+                        ${stok.adet || 0}
+                    </td>
 
-                    <td>${m2.toFixed(2)} m²</td>
+                    <td>
+                        ${m2.toFixed(2)} m²
+                    </td>
 
                 </tr>
 
             `;
 
+
         });
+
 
         document.getElementById("toplamStok").innerText =
             toplam.toFixed(2) + " m²";
 
+
         document.getElementById("plakaStok").innerText =
             plaka.toFixed(2) + " m²";
+
 
         document.getElementById("ebatliStok").innerText =
             ebatli.toFixed(2) + " m²";
 
-    }
 
-    catch (error) {
+    } catch (error) {
 
         console.error(
-            "Stoklar alınamadı:",
+            "Stok yükleme hatası:",
             error
         );
+
+        document.getElementById("stokListe").innerHTML = `
+
+            <tr>
+
+                <td colspan="6">
+
+                    Stoklar yüklenemedi.
+
+                </td>
+
+            </tr>
+
+        `;
 
     }
 
 }
 
+
 stoklariGetir();
 
 </script>
+
 
 </body>
 
