@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Stok Çıkışı</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            color: #101820;
+        }
+
+        .header {
+            background: #101820;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 4px solid #d5222b;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .form-box {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.12);
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        select,
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        button {
+            border: none;
+            border-radius: 7px;
+            padding: 14px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .cikis-btn {
+            background: #d5222b;
+            width: 100%;
+        }
+
+        .geri-btn {
+            background: #27323d;
+            width: 100%;
+        }
+
+        .mesaj {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            display: none;
+            font-weight: bold;
+        }
+
+        .basarili {
+            background: #d9f5e5;
+            color: #147a43;
+        }
+
+        .hata {
+            background: #fde0e0;
+            color: #a90000;
+        }
+
+        .stok-bilgi {
+            margin-top: 20px;
+            padding: 15px;
+            background: #eef4ff;
+            border-radius: 6px;
+            display: none;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+
+    <div class="header">
+
+        <h1>STOK ÇIKIŞI</h1>
+
+        <p>BAZALT STOK TAKİP SİSTEMİ</p>
+
+    </div>
+
+
+    <div class="container">
+
+
+        <div class="form-box">
+
+
+            <label>
+                Stok Seç
+            </label>
+
+
+            <select id="stokSec">
+
+                <option value="">
+                    Stok seçiniz
+                </option>
+
+            </select>
+
+
+            <div
+                id="stokBilgi"
+                class="stok-bilgi"
+            ></div>
+
+
+            <label>
+                Çıkış Adedi
+            </label>
+
+
+            <input
+                type="number"
+                id="cikisAdet"
+                min="1"
+                step="1"
+                placeholder="Çıkacak adet"
+            >
+
+
+            <button
+                class="cikis-btn"
+                onclick="stokCikisiYap()"
+            >
+
+                STOK ÇIKIŞI YAP
+
+            </button>
+
+
+            <div
+                id="mesaj"
+                class="mesaj"
+            ></div>
+
+
+            <button
+                class="geri-btn"
+                onclick="window.location.href='/'"
+            >
+
+                ANA SAYFAYA DÖN
+
+            </button>
+
+
+        </div>
+
+
+    </div>
+
+
+    <script>
+
+
+        let stoklar = [];
+
+
+        async function stoklariGetir() {
+
+
+            try {
+
+
+                const cevap =
+                    await fetch("/api/stok");
+
+
+                if (!cevap.ok) {
+
+                    throw new Error(
+                        "Stoklar alınamadı."
+                    );
+
+                }
+
+
+                stoklar =
+                    await cevap.json();
+
+
+                const secim =
+                    document.getElementById(
+                        "stokSec"
+                    );
+
+
+                secim.innerHTML = `
+
+                    <option value="">
+
+                        Stok seçiniz
+
+                    </option>
+
+                `;
+
+
+                if (stoklar.length === 0) {
+
+                    secim.innerHTML += `
+
+                        <option value="">
+
+                            Henüz stok bulunmuyor
+
+                        </option>
+
+                    `;
+
+                    return;
+
+                }
+
+
+                stoklar.forEach(
+                    (stok, index) => {
+
+
+                        const m2 =
+                            Number(
+                                stok.m2
+                            ) || 0;
+
+
+                        secim.innerHTML += `
+
+                            <option value="${index}">
+
+                                ${stok.tur || "Stok"}
+
+                                -
+
+                                ${stok.kalinlik || ""}
+
+                                -
+
+                                ${stok.en || 0}
+
+                                x
+
+                                ${stok.boy || 0}
+
+                                cm
+
+                                -
+
+                                ${stok.adet || 0}
+
+                                adet
+
+                                -
+
+                                ${m2.toFixed(2)} m²
+
+                            </option>
+
+                        `;
+
+                    }
+
+                );
+
+
+            } catch (error) {
+
+
+                mesajGoster(
+                    "Stoklar yüklenemedi: " +
+                    error.message,
+                    false
+                );
+
+
+            }
+
+        }
+
+
+        document
+            .getElementById("stokSec")
+            .addEventListener(
+                "change",
+                function() {
+
+
+                    const index =
+                        this.value;
+
+
+                    const bilgi =
+                        document.getElementById(
+                            "stokBilgi"
+                        );
+
+
+                    if (index === "") {
+
+                        bilgi.style.display =
+                            "none";
+
+                        return;
+
+                    }
+
+
+                    const stok =
+                        stoklar[index];
+
+
+                    bilgi.innerHTML = `
+
+                        Mevcut stok:
+
+                        <strong>
+
+                            ${stok.adet || 0} adet
+
+                        </strong>
+
+                        -
+
+                        <strong>
+
+                            ${Number(
+                                stok.m2 || 0
+                            ).toFixed(2)} m²
+
+                        </strong>
+
+                    `;
+
+
+                    bilgi.style.display =
+                        "block";
+
+
+                }
+
+            );
+
+
+        async function stokCikisiYap() {
+
+
+            const index =
+                document.getElementById(
+                    "stokSec"
+                ).value;
+
+
+            const adet =
+                Number(
+                    document.getElementById(
+                        "cikisAdet"
+                    ).value
+                );
+
+
+            if (index === "") {
+
+                mesajGoster(
+                    "Lütfen stok seçiniz.",
+                    false
+                );
+
+                return;
+
+            }
+
+
+            if (!adet || adet <= 0) {
+
+                mesajGoster(
+                    "Lütfen geçerli bir adet giriniz.",
+                    false
+                );
+
+                return;
+
+            }
+
+
+            const stok =
+                stoklar[index];
+
+
+            const mevcutAdet =
+                Number(
+                    stok.adet
+                ) || 0;
+
+
+            if (adet > mevcutAdet) {
+
+                mesajGoster(
+
+                    "Yeterli stok yok. Mevcut adet: " +
+                    mevcutAdet,
+
+                    false
+
+                );
+
+                return;
+
+            }
+
+
+            const yeniAdet =
+                mevcutAdet - adet;
+
+
+            const eskiM2 =
+                Number(
+                    stok.m2
+                ) || 0;
+
+
+            const yeniM2 =
+                mevcutAdet > 0
+                    ? (eskiM2 / mevcutAdet) * yeniAdet
+                    : 0;
+
+
+            try {
+
+
+                const cikisCevap =
+                    await fetch(
+                        "/api/cikis",
+                        {
+
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type":
+                                    "application/json"
+                            },
+
+                            body: JSON.stringify({
+
+                                stokId:
+                                    stok._id,
+
+                                tur:
+                                    stok.tur,
+
+                                kalinlik:
+                                    stok.kalinlik,
+
+                                en:
+                                    stok.en,
+
+                                boy:
+                                    stok.boy,
+
+                                adet,
+
+                                m2:
+                                    (eskiM2 -
+                                        yeniM2
+                                    ).toFixed(2),
+
+                                tarih:
+                                    new Date()
+                                    .toISOString()
+
+                            })
+
+                        }
+
+                    );
+
+
+                if (!cikisCevap.ok) {
+
+                    throw new Error(
+                        "Çıkış kaydedilemedi."
+                    );
+
+                }
+
+
+                const guncelleCevap =
+                    await fetch(
+                        `/api/stok/${stok._id}`,
+                        {
+
+                            method: "PUT",
+
+                            headers: {
+                                "Content-Type":
+                                    "application/json"
+                            },
+
+                            body: JSON.stringify({
+
+                                adet:
+                                    yeniAdet,
+
+                                m2:
+                                    yeniM2
+
+                            })
+
+                        }
+
+                    );
+
+
+                if (!guncelleCevap.ok) {
+
+                    throw new Error(
+                        "Stok güncellenemedi."
+                    );
+
+                }
+
+
+                mesajGoster(
+                    "Stok çıkışı başarıyla yapıldı.",
+                    true
+                );
+
+
+                document.getElementById(
+                    "cikisAdet"
+                ).value = "";
+
+
+                await stoklariGetir();
+
+
+                document.getElementById(
+                    "stokBilgi"
+                ).style.display =
+                    "none";
+
+
+            } catch (error) {
+
+
+                mesajGoster(
+                    error.message,
+                    false
+                );
+
+
+            }
+
+        }
+
+
+        function mesajGoster(
+            metin,
+            basarili
+        ) {
+
+
+            const mesaj =
+                document.getElementById(
+                    "mesaj"
+                );
+
+
+            mesaj.innerText =
+                metin;
+
+
+            mesaj.className =
+                "mesaj " +
+                (
+                    basarili
+                        ? "basarili"
+                        : "hata"
+                );
+
+
+            mesaj.style.display =
+                "block";
+
+
+        }
+
+
+        stoklariGetir();
+
+
+    </script>
+
+
+</body>
+
+</html>

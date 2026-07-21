@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Bazalt Stok Girişi</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            padding: 30px;
+        }
+
+        .box {
+            background: white;
+            max-width: 500px;
+            margin: auto;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 3px 10px #bbb;
+        }
+
+        h1 {
+            text-align: center;
+            color: #222;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        select,
+        input,
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            font-size: 16px;
+            box-sizing: border-box;
+            border-radius: 8px;
+        }
+
+        select,
+        input {
+            border: 1px solid #ccc;
+        }
+
+        button {
+            background: #222;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #444;
+        }
+
+        .sonuc {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f1f1f1;
+            border-radius: 8px;
+            font-size: 25px;
+            color: #0066cc;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .geri {
+            background: #666;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="box">
+
+        <h1>BAZALT STOK GİRİŞİ</h1>
+
+        <label>Tür</label>
+
+        <select id="tur">
+            <option value="Plaka">Plaka</option>
+            <option value="Ebatlı">Ebatlı</option>
+        </select>
+
+
+        <label>İşlem</label>
+
+        <select id="islem">
+            <option value="Patinatolu">Patinatolu</option>
+            <option value="Fırçalı">Fırçalı</option>
+        </select>
+
+
+        <label>Kalınlık</label>
+
+        <select id="kalinlik">
+            <option value="2 cm">2 cm</option>
+            <option value="3 cm">3 cm</option>
+        </select>
+
+
+        <label>En (cm)</label>
+
+        <input
+            id="en"
+            type="number"
+            placeholder="Örneğin: 100"
+        >
+
+
+        <label>Boy (cm)</label>
+
+        <input
+            id="boy"
+            type="number"
+            placeholder="Örneğin: 200"
+        >
+
+
+        <label>Adet</label>
+
+        <input
+            id="adet"
+            type="number"
+            placeholder="Örneğin: 5"
+        >
+
+
+        <button onclick="hesapla()">
+            HESAPLA
+        </button>
+
+
+        <div class="sonuc" id="sonuc">
+            Toplam: 0 m²
+        </div>
+
+
+        <button onclick="kaydet()">
+            STOK KAYDET
+        </button>
+
+
+        <a href="index.html">
+
+            <button class="geri" type="button">
+                ANA SAYFAYA DÖN
+            </button>
+
+        </a>
+
+    </div>
+
+
+    <script>
+
+        function hesapla() {
+
+            const en =
+                Number(
+                    document.getElementById("en").value
+                );
+
+            const boy =
+                Number(
+                    document.getElementById("boy").value
+                );
+
+            const adet =
+                Number(
+                    document.getElementById("adet").value
+                );
+
+
+            if (!en || !boy || !adet) {
+
+                alert(
+                    "Lütfen En, Boy ve Adet bilgilerini doldur."
+                );
+
+                return;
+
+            }
+
+
+            const m2 =
+                (en / 100) *
+                (boy / 100) *
+                adet;
+
+
+            document.getElementById("sonuc").innerText =
+                "Toplam: " + m2.toFixed(2) + " m²";
+
+        }
+
+
+        async function kaydet() {
+
+            const tur =
+                document.getElementById("tur").value;
+
+
+            const islem =
+                document.getElementById("islem").value;
+
+
+            const kalinlik =
+                document.getElementById("kalinlik").value;
+
+
+            const en =
+                Number(
+                    document.getElementById("en").value
+                );
+
+
+            const boy =
+                Number(
+                    document.getElementById("boy").value
+                );
+
+
+            const adet =
+                Number(
+                    document.getElementById("adet").value
+                );
+
+
+            if (!en || !boy || !adet) {
+
+                alert(
+                    "Lütfen tüm bilgileri doldur."
+                );
+
+                return;
+
+            }
+
+
+            const m2 =
+                (en / 100) *
+                (boy / 100) *
+                adet;
+
+
+            const stok = {
+
+                tur: tur,
+
+                islem: islem,
+
+                kalinlik: kalinlik,
+
+                en: en,
+
+                boy: boy,
+
+                adet: adet,
+
+                m2: m2
+
+            };
+
+
+            try {
+
+                const cevap =
+                    await fetch(
+                        "/api/stok",
+                        {
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type":
+                                    "application/json"
+                            },
+
+                            body:
+                                JSON.stringify(stok)
+                        }
+                    );
+
+
+                const sonuc =
+                    await cevap.json();
+
+
+                if (!cevap.ok) {
+
+                    throw new Error(
+                        sonuc.hata ||
+                        "Stok kaydedilemedi."
+                    );
+
+                }
+
+
+                alert(
+                    "Stok MongoDB'ye kaydedildi: " +
+                    m2.toFixed(2) +
+                    " m²"
+                );
+
+
+                window.location.href =
+                    "index.html";
+
+
+            } catch (error) {
+
+                console.error(error);
+
+
+                alert(
+                    "Stok kaydedilemedi: " +
+                    error.message
+                );
+
+            }
+
+        }
+
+    </script>
+
+</body>
+
+</html>
