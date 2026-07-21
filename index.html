@@ -2,9 +2,7 @@
 <html lang="tr">
 
 <head>
-
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>Ersoy Mermer - Bazalt Stok Takip</title>
@@ -31,8 +29,6 @@ body {
     background-attachment: fixed;
     color: #101820;
 }
-
-/* ÜST BAR */
 
 .header {
     height: 72px;
@@ -61,15 +57,11 @@ body {
     font-weight: bold;
 }
 
-/* ANA ALAN */
-
 .container {
     max-width: 1400px;
     margin: auto;
     padding: 32px 45px;
 }
-
-/* KARTLAR */
 
 .cards {
     display: grid;
@@ -104,8 +96,6 @@ body {
     font-weight: bold;
 }
 
-/* BUTONLAR */
-
 .menu {
     display: flex;
     justify-content: center;
@@ -132,10 +122,7 @@ button {
     background: #d5222b;
 }
 
-.rapor {
-    background: #27323d;
-}
-
+.rapor,
 .urun {
     background: #27323d;
 }
@@ -143,8 +130,6 @@ button {
 button:hover {
     opacity: 0.85;
 }
-
-/* TABLO */
 
 h2 {
     font-size: 20px;
@@ -183,8 +168,6 @@ td:last-child {
 tr:hover {
     background: #f3f7fa;
 }
-
-/* MOBİL */
 
 @media (max-width: 1000px) {
 
@@ -239,148 +222,115 @@ tr:hover {
 
 <div class="header">
 
-<div class="logo-yazi">
+    <div class="logo-yazi">
+        ⛰ ERSOY MERMER
+    </div>
 
-⛰ ERSOY MERMER
-
-</div>
-
-<div class="baslik">
-
-BAZALT STOK TAKİP
+    <div class="baslik">
+        BAZALT STOK TAKİP
+    </div>
 
 </div>
-
-</div>
-
 
 <div class="container">
 
-
 <div class="cards">
 
+<div class="card">
+
+    <div class="icon">◈</div>
+
+    <div>
+
+        <h3>Toplam Bazalt Stok</h3>
+
+        <div class="value" id="toplamStok">
+            0.00 m²
+        </div>
+
+    </div>
+
+</div>
 
 <div class="card">
 
-<div class="icon">◈</div>
+    <div class="icon">▱</div>
 
-<div>
+    <div>
 
-<h3>Toplam Bazalt Stok</h3>
+        <h3>Plaka Stok</h3>
 
-<div class="value" id="toplamStok">
+        <div class="value" id="plakaStok">
+            0.00 m²
+        </div>
 
-0.00 m²
-
-</div>
-
-</div>
+    </div>
 
 </div>
-
 
 <div class="card">
 
-<div class="icon">▱</div>
+    <div class="icon">▦</div>
 
-<div>
+    <div>
 
-<h3>Plaka Stok</h3>
+        <h3>Ebatlı Stok</h3>
 
-<div class="value" id="plakaStok">
+        <div class="value" id="ebatliStok">
+            0.00 m²
+        </div>
 
-0.00 m²
-
-</div>
-
-</div>
+    </div>
 
 </div>
-
 
 <div class="card">
 
-<div class="icon">▦</div>
+    <div class="icon">↗</div>
 
-<div>
+    <div>
 
-<h3>Ebatlı Stok</h3>
+        <h3>Bugünkü Çıkış</h3>
 
-<div class="value" id="ebatliStok">
+        <div class="value" id="bugunkuCikis">
+            0.00 m²
+        </div>
 
-0.00 m²
-
-</div>
-
-</div>
-
-</div>
-
-
-<div class="card">
-
-<div class="icon">↗</div>
-
-<div>
-
-<h3>Bugünkü Çıkış</h3>
-
-<div class="value" id="bugunkuCikis">
-
-0.00 m²
+    </div>
 
 </div>
 
 </div>
-
-</div>
-
-
-</div>
-
 
 <div class="menu">
 
 <a href="stok-giris.html">
 
 <button class="giris">
-
-＋ &nbsp; STOK GİRİŞİ
-
+    ＋ &nbsp; STOK GİRİŞİ
 </button>
 
 </a>
-
 
 <a href="stok-cikis.html">
 
 <button class="cikis">
-
-− &nbsp; STOK ÇIKIŞI
-
+    − &nbsp; STOK ÇIKIŞI
 </button>
 
 </a>
 
-
 <button class="rapor">
-
-▣ &nbsp; RAPORLAR
-
+    ▣ &nbsp; RAPORLAR
 </button>
 
-
 <button class="urun">
-
-▧ &nbsp; ÜRÜNLER
-
+    ▧ &nbsp; ÜRÜNLER
 </button>
 
 </div>
 
-
 <h2>GÜNCEL STOKLAR</h2>
-
 
 <div class="table-box">
 
@@ -391,15 +341,10 @@ BAZALT STOK TAKİP
 <tr>
 
 <th>Tür</th>
-
 <th>İşlem</th>
-
 <th>Kalınlık</th>
-
 <th>Ölçü (cm)</th>
-
 <th>Adet</th>
-
 <th>m²</th>
 
 </tr>
@@ -414,125 +359,127 @@ BAZALT STOK TAKİP
 
 </div>
 
-
 </div>
-
 
 <script>
 
-let stoklar =
+async function stoklariGetir() {
 
-JSON.parse(
+    try {
 
-localStorage.getItem("stok")
+        const cevap = await fetch("/api/stok");
 
-) || [];
+        if (!cevap.ok) {
+            throw new Error("Stoklar alınamadı");
+        }
 
+        const stoklar = await cevap.json();
 
-let toplam = 0;
+        let toplam = 0;
+        let plaka = 0;
+        let ebatli = 0;
 
-let plaka = 0;
+        const liste = document.getElementById("stokListe");
 
-let ebatli = 0;
+        liste.innerHTML = "";
 
+        stoklar.forEach(stok => {
 
-let liste =
+            const m2 = Number(stok.m2) || 0;
 
-document.getElementById("stokListe");
+            toplam += m2;
 
+            if (stok.tur === "Plaka") {
+                plaka += m2;
+            }
 
-stoklar.forEach(stok => {
+            if (stok.tur === "Ebatlı") {
+                ebatli += m2;
+            }
 
-    let m2 = Number(stok.m2) || 0;
+            liste.innerHTML += `
 
-    toplam += m2;
+                <tr>
 
+                    <td>${stok.tur || ""}</td>
 
-    if (stok.tur === "Plaka") {
+                    <td>${stok.islem || "Belirtilmemiş"}</td>
 
-        plaka += m2;
+                    <td>${stok.kalinlik || "Belirtilmemiş"}</td>
 
-    }
+                    <td>${stok.en || 0} x ${stok.boy || 0}</td>
 
+                    <td>${stok.adet || 0}</td>
 
-    if (stok.tur === "Ebatlı") {
+                    <td>${m2.toFixed(2)} m²</td>
 
-        ebatli += m2;
+                </tr>
 
-    }
+            `;
 
+        });
 
-    liste.innerHTML += `
+        document.getElementById("toplamStok").innerText =
+            toplam.toFixed(2) + " m²";
 
-    <tr>
+        document.getElementById("plakaStok").innerText =
+            plaka.toFixed(2) + " m²";
 
-        <td>${stok.tur || ""}</td>
-
-        <td>${stok.islem || "Belirtilmemiş"}</td>
-
-        <td>${stok.kalinlik || "Belirtilmemiş"}</td>
-
-        <td>${stok.en || 0} x ${stok.boy || 0}</td>
-
-        <td>${stok.adet || 0}</td>
-
-        <td>${m2.toFixed(2)} m²</td>
-
-    </tr>
-
-    `;
-
-});
-
-
-document.getElementById("toplamStok").innerText =
-
-toplam.toFixed(2) + " m²";
-
-
-document.getElementById("plakaStok").innerText =
-
-plaka.toFixed(2) + " m²";
-
-
-document.getElementById("ebatliStok").innerText =
-
-ebatli.toFixed(2) + " m²";
-
-
-/* BUGÜNKÜ ÇIKIŞ */
-
-let cikislar =
-
-JSON.parse(
-
-localStorage.getItem("cikislar")
-
-) || [];
-
-
-let bugun =
-
-new Date().toLocaleDateString("tr-TR");
-
-
-let bugunToplam = 0;
-
-
-cikislar.forEach(cikis => {
-
-    if (cikis.tarih === bugun) {
-
-        bugunToplam += Number(cikis.m2) || 0;
+        document.getElementById("ebatliStok").innerText =
+            ebatli.toFixed(2) + " m²";
 
     }
 
-});
+    catch (error) {
 
+        console.error("Stok yükleme hatası:", error);
 
-document.getElementById("bugunkuCikis").innerText =
+    }
 
-bugunToplam.toFixed(2) + " m²";
+}
+
+async function bugunkuCikislariGetir() {
+
+    try {
+
+        const cevap = await fetch("/api/cikis");
+
+        if (!cevap.ok) {
+            return;
+        }
+
+        const cikislar = await cevap.json();
+
+        const bugun = new Date().toLocaleDateString("tr-TR");
+
+        let toplam = 0;
+
+        cikislar.forEach(cikis => {
+
+            if (cikis.tarih === bugun) {
+
+                toplam += Number(cikis.m2) || 0;
+
+            }
+
+        });
+
+        document.getElementById("bugunkuCikis").innerText =
+            toplam.toFixed(2) + " m²";
+
+    }
+
+    catch (error) {
+
+        console.error("Çıkış yükleme hatası:", error);
+
+    }
+
+}
+
+stoklariGetir();
+
+bugunkuCikislariGetir();
 
 </script>
 
