@@ -2,7 +2,9 @@
 <html lang="tr">
 
 <head>
+
 <meta charset="UTF-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>Ersoy Mermer - Bazalt Stok Takip</title>
@@ -122,7 +124,10 @@ button {
     background: #d5222b;
 }
 
-.rapor,
+.rapor {
+    background: #27323d;
+}
+
 .urun {
     background: #27323d;
 }
@@ -223,18 +228,25 @@ tr:hover {
 <div class="header">
 
     <div class="logo-yazi">
+
         ⛰ ERSOY MERMER
+
     </div>
 
     <div class="baslik">
+
         BAZALT STOK TAKİP
+
     </div>
 
 </div>
 
+
 <div class="container">
 
+
 <div class="cards">
+
 
 <div class="card">
 
@@ -245,12 +257,15 @@ tr:hover {
         <h3>Toplam Bazalt Stok</h3>
 
         <div class="value" id="toplamStok">
+
             0.00 m²
+
         </div>
 
     </div>
 
 </div>
+
 
 <div class="card">
 
@@ -261,12 +276,15 @@ tr:hover {
         <h3>Plaka Stok</h3>
 
         <div class="value" id="plakaStok">
+
             0.00 m²
+
         </div>
 
     </div>
 
 </div>
+
 
 <div class="card">
 
@@ -277,12 +295,15 @@ tr:hover {
         <h3>Ebatlı Stok</h3>
 
         <div class="value" id="ebatliStok">
+
             0.00 m²
+
         </div>
 
     </div>
 
 </div>
+
 
 <div class="card">
 
@@ -293,44 +314,61 @@ tr:hover {
         <h3>Bugünkü Çıkış</h3>
 
         <div class="value" id="bugunkuCikis">
+
             0.00 m²
+
         </div>
 
     </div>
 
 </div>
 
+
 </div>
+
 
 <div class="menu">
 
 <a href="stok-giris.html">
 
 <button class="giris">
-    ＋ &nbsp; STOK GİRİŞİ
+
+＋ &nbsp; STOK GİRİŞİ
+
 </button>
 
 </a>
+
 
 <a href="stok-cikis.html">
 
 <button class="cikis">
-    − &nbsp; STOK ÇIKIŞI
+
+− &nbsp; STOK ÇIKIŞI
+
 </button>
 
 </a>
 
+
 <button class="rapor">
-    ▣ &nbsp; RAPORLAR
+
+▣ &nbsp; RAPORLAR
+
 </button>
 
+
 <button class="urun">
-    ▧ &nbsp; ÜRÜNLER
+
+▧ &nbsp; ÜRÜNLER
+
 </button>
 
 </div>
 
+
 <h2>GÜNCEL STOKLAR</h2>
+
 
 <div class="table-box">
 
@@ -341,10 +379,15 @@ tr:hover {
 <tr>
 
 <th>Tür</th>
+
 <th>İşlem</th>
+
 <th>Kalınlık</th>
+
 <th>Ölçü (cm)</th>
+
 <th>Adet</th>
+
 <th>m²</th>
 
 </tr>
@@ -359,7 +402,9 @@ tr:hover {
 
 </div>
 
+
 </div>
+
 
 <script>
 
@@ -370,13 +415,17 @@ async function stoklariGetir() {
         const cevap = await fetch("/api/stok");
 
         if (!cevap.ok) {
-            throw new Error("Stoklar alınamadı");
+
+            throw new Error("Stoklar alınamadı.");
+
         }
 
         const stoklar = await cevap.json();
 
         let toplam = 0;
+
         let plaka = 0;
+
         let ebatli = 0;
 
         const liste = document.getElementById("stokListe");
@@ -390,11 +439,15 @@ async function stoklariGetir() {
             toplam += m2;
 
             if (stok.tur === "Plaka") {
+
                 plaka += m2;
+
             }
 
             if (stok.tur === "Ebatlı") {
+
                 ebatli += m2;
+
             }
 
             liste.innerHTML += `
@@ -403,9 +456,9 @@ async function stoklariGetir() {
 
                     <td>${stok.tur || ""}</td>
 
-                    <td>${stok.islem || "Belirtilmemiş"}</td>
+                    <td>${stok.islem || ""}</td>
 
-                    <td>${stok.kalinlik || "Belirtilmemiş"}</td>
+                    <td>${stok.kalinlik || ""}</td>
 
                     <td>${stok.en || 0} x ${stok.boy || 0}</td>
 
@@ -432,54 +485,16 @@ async function stoklariGetir() {
 
     catch (error) {
 
-        console.error("Stok yükleme hatası:", error);
-
-    }
-
-}
-
-async function bugunkuCikislariGetir() {
-
-    try {
-
-        const cevap = await fetch("/api/cikis");
-
-        if (!cevap.ok) {
-            return;
-        }
-
-        const cikislar = await cevap.json();
-
-        const bugun = new Date().toLocaleDateString("tr-TR");
-
-        let toplam = 0;
-
-        cikislar.forEach(cikis => {
-
-            if (cikis.tarih === bugun) {
-
-                toplam += Number(cikis.m2) || 0;
-
-            }
-
-        });
-
-        document.getElementById("bugunkuCikis").innerText =
-            toplam.toFixed(2) + " m²";
-
-    }
-
-    catch (error) {
-
-        console.error("Çıkış yükleme hatası:", error);
+        console.error(
+            "Stoklar alınamadı:",
+            error
+        );
 
     }
 
 }
 
 stoklariGetir();
-
-bugunkuCikislariGetir();
 
 </script>
 
