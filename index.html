@@ -32,6 +32,8 @@ body {
     color: #101820;
 }
 
+/* ÜST BAR */
+
 .header {
     height: 72px;
     background: #101820;
@@ -59,11 +61,15 @@ body {
     font-weight: bold;
 }
 
+/* ANA ALAN */
+
 .container {
     max-width: 1400px;
     margin: auto;
     padding: 32px 45px;
 }
+
+/* KARTLAR */
 
 .cards {
     display: grid;
@@ -97,6 +103,8 @@ body {
     font-size: 30px;
     font-weight: bold;
 }
+
+/* BUTONLAR */
 
 .menu {
     display: flex;
@@ -136,6 +144,8 @@ button:hover {
     opacity: 0.85;
 }
 
+/* TABLO */
+
 h2 {
     font-size: 20px;
     margin-bottom: 14px;
@@ -173,6 +183,8 @@ td:last-child {
 tr:hover {
     background: #f3f7fa;
 }
+
+/* MOBİL */
 
 @media (max-width: 1000px) {
 
@@ -317,7 +329,6 @@ tr:hover {
 
     <div class="menu">
 
-
         <a href="stok-giris.html">
 
             <button class="giris">
@@ -344,7 +355,6 @@ tr:hover {
         <button class="urun">
             ▧ &nbsp; ÜRÜNLER
         </button>
-
 
     </div>
 
@@ -399,7 +409,7 @@ async function stoklariGetir() {
 
         if (!cevap.ok) {
 
-            throw new Error("Stok API çalışmadı.");
+            throw new Error("Stoklar alınamadı.");
 
         }
 
@@ -476,7 +486,6 @@ async function stoklariGetir() {
 
             `;
 
-
         });
 
 
@@ -495,23 +504,9 @@ async function stoklariGetir() {
     } catch (error) {
 
         console.error(
-            "Stok yükleme hatası:",
+            "Stoklar yüklenemedi:",
             error
         );
-
-        document.getElementById("stokListe").innerHTML = `
-
-            <tr>
-
-                <td colspan="6">
-
-                    Stoklar yüklenemedi.
-
-                </td>
-
-            </tr>
-
-        `;
 
     }
 
@@ -521,7 +516,6 @@ async function stoklariGetir() {
 stoklariGetir();
 
 </script>
-
 
 </body>
 
