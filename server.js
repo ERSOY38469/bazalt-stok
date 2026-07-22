@@ -2,12 +2,18 @@ const express = require("express");
 const { MongoClient, ObjectId } = require("mongodb");
 
 const app = express();
+
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
 app.use(express.static(__dirname));
 
 const uri = process.env.MONGODB_URI;
+
+if (!uri) {
+    console.error("MONGODB_URI bulunamadı!");
+    process.exit(1);
+}
 
 const client = new MongoClient(uri);
 
@@ -23,15 +29,18 @@ async function start() {
         console.log("Veritabanı hazır:", db.databaseName);
 
         app.listen(PORT, "0.0.0.0", () => {
-            console.log(`Sunucu çalışıyor. Port: ${PORT}`);
+            console.log("Sunucu çalışıyor. Port:", PORT);
         });
 
     } catch (error) {
         console.error("MongoDB bağlantı hatası:", error);
+        process.exit(1);
     }
 }
 
+
 // TÜM STOKLARI GETİR
+
 app.get("/api/stok", async (req, res) => {
     try {
         const stoklar = await db
@@ -48,7 +57,9 @@ app.get("/api/stok", async (req, res) => {
     }
 });
 
+
 // YENİ STOK EKLE
+
 app.post("/api/stok", async (req, res) => {
     try {
         const stok = req.body;
@@ -69,7 +80,9 @@ app.post("/api/stok", async (req, res) => {
     }
 });
 
+
 // STOK ÇIKIŞ KAYDI
+
 app.post("/api/cikis", async (req, res) => {
     try {
         const cikis = req.body;
@@ -90,7 +103,9 @@ app.post("/api/cikis", async (req, res) => {
     }
 });
 
+
 // STOK MİKTARINI GÜNCELLE
+
 app.put("/api/stok/:id", async (req, res) => {
     try {
         const id = req.params.id;
@@ -137,5 +152,8 @@ app.put("/api/stok/:id", async (req, res) => {
         });
     }
 });
+
+
+// SUNUCUYU BAŞLAT
 
 start();
